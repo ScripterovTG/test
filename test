@@ -1,0 +1,127 @@
+-- [[ FUSION HUB V11 RECODE ]]
+if not game:IsLoaded() then game.Loaded:Wait() end
+local TS = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local RS = game:GetService("RunService")
+local Players = game:GetService("Players")
+local Light = game:GetService("Lighting")
+local LP = Players.LocalPlayer
+local Cam = workspace.CurrentCamera
+local MainColor = Color3.fromRGB(130, 90, 255)
+
+_G.FusionConfig = {
+    WS = 16, JP = 50, NoClip = false, InfJump = false, Fly = false, FlySpeed = 50, SpinBot = false,
+    AimEnabled = false, SilentAim = false, AimPart = "Head", AimFOV = 150, ShowFOV = false, VisibleCheck = false,
+    KillAura = false, AuraDist = 15, ESP_Enabled = false, ESP_Boxes = false, ESP_Names = false, 
+    ESP_Health = false, ESP_Skeleton = false, FOV = 70, BlackSky = false, FullBright = false
+}
+
+
+local IntroGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
+local IT = Instance.new("TextLabel", IntroGui)
+IT.Size = UDim2.new(0, 500, 0, 100); IT.Position = UDim2.new(0.5, -250, 0.5, -50); IT.BackgroundTransparency = 1; IT.Text = "FUSION HUB RECODE"; IT.TextColor3 = Color3.new(1, 1, 1); IT.Font = Enum.Font.SourceSansBold; IT.TextSize = 35; IT.TextTransparency = 1
+task.spawn(function()
+    TS:Create(IT, TweenInfo.new(1), {TextTransparency = 0}):Play(); task.wait(2.5)
+    TS:Create(IT, TweenInfo.new(1), {TextTransparency = 1}):Play(); task.wait(1); IntroGui:Destroy()
+end)
+
+
+local SG = Instance.new("ScreenGui", game:GetService("CoreGui")); SG.Name = "FusionHub_V11"
+local MF = Instance.new("Frame", SG); MF.Size = UDim2.new(0, 600, 0, 500); MF.Position = UDim2.new(0.5, -300, 0.5, -250); MF.BackgroundColor3 = Color3.fromRGB(12, 12, 18); MF.BackgroundTransparency = 0.1; MF.Visible = false; Instance.new("UICorner", MF).CornerRadius = UDim.new(0, 15)
+
+
+local Waifu = Instance.new("ImageLabel", MF)
+Waifu.Size = UDim2.new(0, 240, 0, 380); Waifu.Position = UDim2.new(1, -60, 0.2, 0); Waifu.BackgroundTransparency = 1; Waifu.Image = "rbxassetid://14254471603" -- Качественная тяночка
+Waifu.ZIndex = 0; Waifu.ImageTransparency = 0.1
+task.spawn(function() while task.wait() do Waifu.Position = UDim2.new(1, -60, 0.2, math.sin(tick() * 2) * 8) end end)
+
+local WM = Instance.new("TextLabel", MF); WM.Size = UDim2.new(0, 200, 0, 20); WM.Position = UDim2.new(1, -210, 0, 10); WM.BackgroundTransparency = 1; WM.Text = "FUSION HUB RECODE"; WM.TextColor3 = Color3.fromRGB(120, 120, 130); WM.Font = "GothamBold"; WM.TextSize = 11; WM.TextXAlignment = 2
+local DH = Instance.new("Frame", MF); DH.Size = UDim2.new(0, 160, 0, 4); DH.Position = UDim2.new(0.5, -80, 1, 12); DH.BackgroundColor3 = Color3.new(1, 1, 1); DH.BackgroundTransparency = 0.4; Instance.new("UICorner", DH).CornerRadius = UDim.new(1, 0)
+
+
+local Open, dragging, dragStart, startPos = true, false, nil, nil
+DH.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; dragStart = i.Position; startPos = MF.Position end end)
+UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+RS.RenderStepped:Connect(function() if dragging and Open then local m = UIS:GetMouseLocation(); local d = Vector2.new(m.X-dragStart.X, m.Y-dragStart.Y); TS:Create(MF, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {Position = UDim2.new(startPos.X.Scale, startPos.X.Offset+d.X, startPos.Y.Scale, startPos.Y.Offset+d.Y)}):Play() end end)
+UIS.InputBegan:Connect(function(i, g) if not g and i.KeyCode == Enum.KeyCode.K then Open = not Open; if Open then MF.Visible = true; MF:TweenPosition(UDim2.new(0.5, -300, 0.5, -250), "Out", "Back", 0.5) else MF:TweenPosition(UDim2.new(0.5, -300, 1.3, 0), "In", "Sine", 0.5); task.delay(0.5, function() if not Open then MF.Visible = false end end) end end end)
+
+
+local TC = Instance.new("Frame", MF); TC.Size = UDim2.new(1, -40, 0, 40); TC.Position = UDim2.new(0, 20, 0, 15); TC.BackgroundTransparency = 1; Instance.new("UIListLayout", TC).FillDirection = 0; TC.UIListLayout.Padding = UDim.new(0, 8)
+local PS = Instance.new("Frame", MF); PS.Size = UDim2.new(1, -40, 1, -110); PS.Position = UDim2.new(0, 20, 0, 70); PS.BackgroundTransparency = 1
+local TabData = {}
+local function CreateTab(n)
+    local b = Instance.new("TextButton", TC); b.Size = UDim2.new(0, 90, 1, 0); b.BackgroundColor3 = Color3.fromRGB(25, 25, 30); b.Text = n; b.TextColor3 = Color3.fromRGB(160, 160, 170); b.Font = "GothamBold"; b.TextSize = 10; Instance.new("UICorner", b).CornerRadius = UDim.new(0, 12)
+    local g = Instance.new("UIGradient", b); g.Color = ColorSequence.new(MainColor, Color3.fromRGB(60, 40, 150)); g.Enabled = false
+    local p = Instance.new("ScrollingFrame", PS); p.Size = UDim2.new(1, 0, 1, 0); p.Visible = false; p.BackgroundTransparency = 1; p.ScrollBarThickness = 0; p.AutomaticCanvasSize = "Y"; Instance.new("UIListLayout", p).Padding = UDim.new(0, 10)
+    b.MouseButton1Click:Connect(function() for _, v in pairs(TabData) do v.p.Visible = false; v.g.Enabled = false; v.b.TextColor3 = Color3.fromRGB(160, 160, 170) end; p.Visible = true; g.Enabled = true; b.TextColor3 = Color3.new(1, 1, 1) end)
+    TabData[n] = {b = b, p = p, g = g}; return p
+end
+
+local UI = {}
+function UI:AddToggle(p, t, c)
+    local T = Instance.new("TextButton", p); T.Size = UDim2.new(1, -5, 0, 40); T.BackgroundColor3 = Color3.fromRGB(20, 20, 25); T.Text = "   "..t; T.TextColor3 = Color3.new(0.8,0.8,0.8); T.TextXAlignment = 0; Instance.new("UICorner", T).CornerRadius = UDim.new(0,10)
+    local Ind = Instance.new("Frame", T); Ind.Size = UDim2.new(0, 26, 0, 14); Ind.Position = UDim2.new(1, -40, 0.5, -7); Ind.BackgroundColor3 = Color3.fromRGB(45, 45, 50); Instance.new("UICorner", Ind).CornerRadius = UDim.new(0, 7)
+    local s = false; T.MouseButton1Click:Connect(function() s = not s; c(s); TS:Create(Ind, TweenInfo.new(0.2), {BackgroundColor3 = s and MainColor or Color3.fromRGB(45, 45, 50)}):Play() end)
+end
+function UI:AddSlider(p, t, min, max, def, c)
+    local S = Instance.new("Frame", p); S.Size = UDim2.new(1, -5, 0, 50); S.BackgroundColor3 = Color3.fromRGB(20, 20, 25); Instance.new("UICorner", S)
+    local L = Instance.new("TextLabel", S); L.Size = UDim2.new(1,0,0,25); L.Position = UDim2.new(0,15,0,5); L.Text = t..": "..def; L.BackgroundTransparency = 1; L.TextColor3 = Color3.new(1,1,1); L.TextXAlignment = 0
+    local B = Instance.new("Frame", S); B.Size = UDim2.new(1, -40, 0, 4); B.Position = UDim2.new(0, 20, 0, 38); B.BackgroundColor3 = Color3.fromRGB(40, 40, 50); Instance.new("UICorner", B)
+    local F = Instance.new("Frame", B); F.Size = UDim2.new((def-min)/(max-min), 0, 1, 0); F.BackgroundColor3 = MainColor; local dr = false
+    S.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dr = true end end)
+    UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dr = false end end)
+    RS.RenderStepped:Connect(function() if dr then local p_p = math.clamp((UIS:GetMouseLocation().X-B.AbsolutePosition.X)/B.AbsoluteSize.X, 0, 1); F.Size = UDim2.new(p_p, 0, 1, 0); local v = math.floor(min+(max-min)*p_p); L.Text = t..": "..v; c(v) end end)
+end
+
+-- [ 4. TABS SETUP ]
+local cT, pT, vT = CreateTab("Combat"), CreateTab("Player"), CreateTab("Visuals")
+UI:AddToggle(cT, "Enable Aim", function(v) _G.FusionConfig.AimEnabled = v end)
+UI:AddToggle(cT, "Silent Aim (Lock)", function(v) _G.FusionConfig.SilentAim = v end)
+UI:AddToggle(cT, "Visible Check", function(v) _G.FusionConfig.VisibleCheck = v end)
+UI:AddToggle(cT, "Kill Aura", function(v) _G.FusionConfig.KillAura = v end)
+UI:AddSlider(pT, "Bypass Speed", 16, 250, 16, function(v) _G.FusionConfig.WS = v end)
+UI:AddToggle(pT, "Anti-Aim (SpinBot)", function(v) _G.FusionConfig.SpinBot = v end)
+UI:AddToggle(vT, "Master ESP", function(v) _G.FusionConfig.ESP_Enabled = v end)
+UI:AddToggle(vT, "Boxes", function(v) _G.FusionConfig.ESP_Boxes = v end)
+
+
+local function IsVis(p) if not _G.FusionConfig.VisibleCheck then return true end local o = Cam:GetPartsObscuringTarget({Cam.CFrame.Position, p.Position}, {LP.Character, p.Parent}) return #o == 0 end
+RS.RenderStepped:Connect(function()
+    local char = LP.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        local hrp, hum = char.HumanoidRootPart, char.Humanoid
+        if _G.FusionConfig.SpinBot then hrp.CFrame = hrp.CFrame * CFrame.Angles(0, math.rad(50), 0) end
+        if _G.FusionConfig.WS > 16 then hrp.CFrame = hrp.CFrame + (hum.MoveDirection * (_G.FusionConfig.WS / 115)) end
+    end
+    if _G.FusionConfig.AimEnabled or _G.FusionConfig.KillAura then
+        local target = nil; local dist = _G.FusionConfig.AimFOV
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LP and p.Character and p.Character:FindFirstChild("Head") then
+                local head = p.Character.Head; local pos, on = Cam:WorldToViewportPoint(head.Position)
+                local d = (Vector2.new(pos.X, pos.Y) - UIS:GetMouseLocation()).Magnitude
+                if on and d < dist and IsVis(head) then dist = d; target = p end
+            end
+        end
+        if target then
+            if _G.FusionConfig.SilentAim then Cam.CFrame = CFrame.new(Cam.CFrame.Position, target.Character.Head.Position) end
+            if _G.FusionConfig.KillAura and (char.HumanoidRootPart.Position - target.Character.HumanoidRootPart.Position).Magnitude < _G.FusionConfig.AuraDist then
+                local tl = char:FindFirstChildOfClass("Tool"); if tl then tl:Activate() end
+            end
+        end
+    end
+end)
+
+-- ESP Drawing
+local function ESP(p)
+    local B = Drawing.new("Square"); B.Color = MainColor; B.Thickness = 1; B.Visible = false
+    RS.RenderStepped:Connect(function()
+        if _G.FusionConfig.ESP_Enabled and p.Character and p.Character:FindFirstChild("HumanoidRootPart") and p ~= LP then
+            local pos, on = Cam:WorldToViewportPoint(p.Character.HumanoidRootPart.Position)
+            if on then local s = 2000/pos.Z; B.Size = Vector2.new(s, s*1.5); B.Position = Vector2.new(pos.X-s/2, pos.Y-s/2); B.Visible = _G.FusionConfig.ESP_Boxes else B.Visible = false end
+        else B.Visible = false end
+    end)
+end
+for _, v in pairs(Players:GetPlayers()) do ESP(v) end
+
+-- Final
+task.wait(4); MF.Visible = true; TabData["Combat"].b.TextColor3 = Color3.new(1,1,1); TabData["Combat"].g.Enabled = true; TabData["Combat"].p.Visible = true
